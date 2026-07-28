@@ -42,9 +42,11 @@ test("Roll + Hold flow updates scores; winner class on victory", async ({ page }
   await page.getByRole("button", { name: /new game/i }).click();
 
   // Roll until we have a non-zero round score, then hold. Bounded loop in case of
-  // bad luck with 1s.
+  // bad luck with 1s. Roll/hold buttons go disabled once someone wins, so every
+  // iteration checks for the winner state first.
+  const gameOver = () => page.locator(".player-panel.winner").count().then((n) => n > 0);
   let totalP0 = 0;
-  for (let tries = 0; tries < 30 && totalP0 < 20; tries++) {
+  for (let tries = 0; tries < 30 && totalP0 < 20 && !(await gameOver()); tries++) {
     let roundShown = 0;
     for (let inner = 0; inner < 6 && roundShown < 8; inner++) {
       await page.getByRole("button", { name: /^roll dice$/i }).click();
@@ -58,6 +60,7 @@ test("Roll + Hold flow updates scores; winner class on victory", async ({ page }
         break;
       }
     }
+    if (await gameOver()) break;
     const p0Active = await page.locator('[data-testid="player-panel-0"]').evaluate((el) => el.classList.contains("active"));
     if (p0Active) {
       await page.getByRole("button", { name: /^hold$/i }).click();

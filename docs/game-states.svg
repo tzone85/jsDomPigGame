@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="system-ui, sans-serif">
+  <title>Pig game states</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <!-- states -->
+  <g stroke="#555" fill="#ffffff">
+    <rect x="40" y="200" width="180" height="70" rx="10"/>
+    <rect x="330" y="200" width="180" height="70" rx="10"/>
+    <rect x="620" y="200" width="180" height="70" rx="10"/>
+  </g>
+  <rect x="330" y="40" width="180" height="70" rx="10" fill="#fdecea" stroke="#c0392b"/>
+  <rect x="330" y="360" width="180" height="70" rx="10" fill="#fdecea" stroke="#c0392b"/>
+  <rect x="620" y="360" width="180" height="70" rx="10" fill="#e8f5ee" stroke="#2c8a5b"/>
+
+  <g text-anchor="middle" fill="#222">
+    <text x="130" y="230" font-size="14" font-weight="bold">Turn start</text>
+    <text x="130" y="250" font-size="12" fill="#666">round = 0</text>
+
+    <text x="420" y="230" font-size="14" font-weight="bold">Roll</text>
+    <text x="420" y="250" font-size="12" fill="#666">round += dice</text>
+
+    <text x="420" y="70" font-size="14" font-weight="bold" fill="#c0392b">Bust — rolled a 1</text>
+    <text x="420" y="90" font-size="12" fill="#666">round lost</text>
+
+    <text x="420" y="390" font-size="14" font-weight="bold" fill="#c0392b">Wipe — double six</text>
+    <text x="420" y="410" font-size="12" fill="#666">total lost</text>
+
+    <text x="710" y="230" font-size="14" font-weight="bold">Hold</text>
+    <text x="710" y="250" font-size="12" fill="#666">total += round</text>
+
+    <text x="710" y="390" font-size="14" font-weight="bold" fill="#2c8a5b">Win</text>
+    <text x="710" y="410" font-size="12" fill="#666">total ≥ target</text>
+  </g>
+
+  <!-- transitions -->
+  <g fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)">
+    <line x1="220" y1="235" x2="326" y2="235"/>                          <!-- turn start → roll -->
+    <path d="M 390 270 C 390 305, 450 305, 450 274"/>                    <!-- roll → roll (keep rolling) -->
+    <line x1="420" y1="200" x2="420" y2="114"/>                          <!-- roll → bust -->
+    <line x1="360" y1="270" x2="360" y2="356"/>                          <!-- roll → wipe -->
+    <line x1="510" y1="235" x2="616" y2="235"/>                          <!-- roll → hold -->
+    <line x1="710" y1="270" x2="710" y2="356"/>                          <!-- hold → win -->
+    <path d="M 710 200 L 710 150 L 160 150 L 160 196"/>                  <!-- hold → next player -->
+    <path d="M 330 75 L 90 75 L 90 196"/>                                <!-- bust → next player -->
+    <path d="M 330 395 L 115 395 L 115 274"/>                            <!-- wipe → next player -->
+  </g>
+
+  <!-- transition labels -->
+  <g font-size="12" fill="#555">
+    <text x="240" y="226">roll</text>
+    <text x="376" y="322">no 1, no double six</text>
+    <text x="428" y="160">any die shows 1</text>
+    <text x="286" y="316">double six</text>
+    <text x="420" y="452" text-anchor="middle">two 6s in a row (one die) · 6 + 6 in one roll (two dice)</text>
+    <text x="530" y="226">hold</text>
+    <text x="718" y="320">total ≥ target</text>
+    <text x="380" y="142">else: next player</text>
+    <text x="120" y="66">next player</text>
+    <text x="130" y="418">next player</text>
+  </g>
+</svg>
