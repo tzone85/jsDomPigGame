@@ -1,15 +1,17 @@
 /* Design tokens. Components below only use tokens, so the dark theme is
-   just a second token block on [data-theme="dark"]. */
+   just a second token block on [data-theme="dark"].
+   Every text/background token pair used below holds WCAG AA (4.5:1). */
 :root {
   --color-bg: #f4f1ec;
   --color-surface: #ffffff;
   --color-surface-muted: #efece6;
   --color-text: #2b2825;
   --color-text-muted: #6b6560;
-  --color-accent: #d84a38;
+  --color-accent: #bd3b2a;
   --color-on-accent: #ffffff;
-  --color-winner: #2c8a5b;
+  --color-winner: #28754d;
   --color-border: #d9d4cc;
+  --color-focus: #1a5fd0;
 
   --radius-s: 0.25rem;
   --radius-m: 0.5rem;
@@ -19,7 +21,15 @@
   --space-4: 2rem;
   --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.1);
   --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.16);
+
   --font-body: "Lato", system-ui, sans-serif;
+  --font-display: "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --text-xs: 0.8rem;
+  --text-s: 0.9rem;
+  --text-m: 1rem;
+  --text-l: 1.1rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 3rem;
 }
 
 [data-theme="dark"] {
@@ -32,8 +42,16 @@
   --color-on-accent: #1c1e23;
   --color-winner: #43b37c;
   --color-border: #3a3d45;
+  --color-focus: #8ab4ff;
   --shadow-1: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Keyboard focus: one visible ring everywhere, offset so it reads on any
+   background, including accent-filled buttons. */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 body {
@@ -58,7 +76,7 @@ body {
 }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; }
-.title { margin: 0; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--color-accent); }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); text-transform: uppercase; letter-spacing: 0.15em; color: var(--color-accent); }
 
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
 
@@ -74,11 +92,11 @@ body {
 .player-panel.winner { background: var(--color-winner); border-color: var(--color-winner); color: var(--color-on-accent); }
 .player-panel.winner .player-name { color: var(--color-on-accent); }
 
-.player-name { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-accent); margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
-.player-score { font-size: 3rem; font-weight: 100; margin: 0 0 var(--space-3); }
+.player-name { font-family: var(--font-display); font-size: var(--text-l); text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-accent); margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
+.player-score { font-size: var(--text-2xl); font-weight: 100; margin: 0 0 var(--space-3); }
 .player-current-box { background: var(--color-accent); color: var(--color-on-accent); padding: var(--space-3); border-radius: var(--radius-m); }
-.player-current-label { font-size: 0.8rem; text-transform: uppercase; margin: 0 0 var(--space-1); }
-.player-current-score { font-size: 1.5rem; margin: 0; }
+.player-current-label { font-size: var(--text-xs); text-transform: uppercase; margin: 0 0 var(--space-1); }
+.player-current-score { font-size: var(--text-xl); margin: 0; }
 
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .controls button,
@@ -106,14 +124,14 @@ body {
 .dice { width: 80px; height: 80px; border-radius: var(--radius-s); }
 
 .settings, .stats { border-top: 1px solid var(--color-border); padding-top: var(--space-3); }
-.settings h2, .stats h2 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-muted); margin: 0 0 var(--space-2); }
+.settings h2, .stats h2 { font-size: var(--text-s); text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-muted); margin: 0 0 var(--space-2); }
 .settings-grid { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-3); }
-.settings-hint { font-size: 0.8rem; color: var(--color-text-muted); margin: var(--space-2) 0 0; }
+.settings-hint { font-size: var(--text-xs); color: var(--color-text-muted); margin: var(--space-2) 0 0; }
 
-.target-label { display: flex; flex-direction: column; font-size: 0.85rem; text-transform: uppercase; color: var(--color-text-muted); gap: var(--space-1); }
+.target-label { display: flex; flex-direction: column; font-size: var(--text-s); text-transform: uppercase; color: var(--color-text-muted); gap: var(--space-1); }
 .target-label input, .target-label select {
   padding: 0.4rem;
-  font-size: 1rem;
+  font-size: var(--text-m);
   min-width: 100px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
@@ -125,7 +143,7 @@ body {
 .player-row { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .player-row input, .player-row select {
   padding: 0.4rem;
-  font-size: 1rem;
+  font-size: var(--text-m);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-s);
   background: var(--color-surface);
