@@ -33,6 +33,10 @@ export function createAutoPlayer(game, getDifficulty, { delay = 500 } = {}) {
   consider(game.snapshot());
 
   return {
+    /** Re-check the current seat now (e.g. after a human→computer seat change). */
+    poke() {
+      consider(game.snapshot());
+    },
     dispose() {
       disposed = true;
       if (pending !== null) clearTimeout(pending);

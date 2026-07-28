@@ -1,5 +1,38 @@
 import { expect, test } from "@playwright/test";
 
+test("computer vs computer game finishes and records stats in localStorage", async ({ page }) => {
+  await page.goto("/?autodelay=25");
+  await page.locator("#target-input").fill("20");
+  await page.getByRole("button", { name: /new game/i }).click();
+  // hand both seats to the computer; the auto-player takes over
+  await page.locator("#seat-1").selectOption("balanced");
+  await page.locator("#seat-0").selectOption("daring");
+  await expect(page.locator(".player-panel.winner")).toBeVisible({ timeout: 30_000 });
+  // the finished game landed in the stats panel and in localStorage
+  await expect(page.locator("#history-list li").first()).toContainText("won");
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pig.stats.v1")));
+  expect(stored.history.length).toBeGreaterThanOrEqual(1);
+  expect(stored.history[0].target).toBe(20);
+});
+
+test("dark mode toggle persists across reload", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator("#btn-theme").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("settings can grow the table to four players with custom names", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#player-count").selectOption("4");
+  await page.locator("#pname-2").fill("Ada");
+  await page.getByRole("button", { name: /new game/i }).click();
+  await expect(page.locator('[data-testid^="player-panel-"]')).toHaveCount(4);
+  await expect(page.locator("#name-2")).toHaveText("Ada");
+});
+
 test("Roll + Hold flow updates scores; winner class on victory", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: /roll dice/i })).toBeVisible();

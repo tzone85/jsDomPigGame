@@ -6,7 +6,7 @@ export default defineConfig({
     exclude: ["tests/e2e/**", "node_modules/**", "dist/**"],
     coverage: {
       provider: "v8",
-      include: ["src/game/**/*.js"],
+      include: ["src/game/**/*.js", "src/storage/**/*.js"],
       reporter: ["text", "html"],
       // Functions dropped to 85: v8 counts every inline arrow handler in
       // ui.js (registered in the layout template) as a function — the
