@@ -22,14 +22,25 @@ UI subscribe to snapshots.
 
 ## Game rules
 
-- Two players alternate turns.
-- On each turn the active player rolls a 1d6 any number of times, adding each roll to their **round** score.
-- Roll a **1** → round score lost, turn passes.
-- Roll a **6 twice in a row** → **total** score wiped, turn passes (bonus rule from `challenges.js`).
+- 2–4 players (editable names) alternate turns.
+- The active player rolls one or two dice any number of times, adding each roll to their **round** score.
+- Any die shows a **1** → round score lost, turn passes.
+- One die: a **6 twice in a row** wipes your **total**. Two dice: a **double six** in one roll does.
 - **Hold** → round score added to total, turn passes.
 - First to reach the configurable `target` (default 100) wins.
 
+Any seat can be a computer: **cautious**, **balanced** or **daring**
+(a pure strategy module — see [docs/GAME.md](docs/GAME.md)). Per-player
+stats and game history persist in localStorage. Dark mode included.
+
+![Game states](docs/game-states.svg)
+
 ## Architecture
+
+![Architecture overview](docs/architecture.svg)
+
+The overview above is a hand-authored SVG — edit `docs/architecture.svg`
+directly. Decisions are recorded in [docs/adr/](docs/adr/).
 
 ![Component diagram](docs/architecture/component.svg)
 
@@ -55,28 +66,37 @@ npm run lint
 
 ```
 src/
-├── main.js               # entry — mounts UI on #app, exposes window.__pig
-├── ui.js                 # DOM bindings + render
+├── main.js               # entry — wires storage + game + UI, exposes window.__pig
+├── ui.js                 # DOM bindings, settings, stats panel, theme toggle
 ├── game/
-│   └── pig-game.js       # PURE PigGame class
-└── styles/main.css
-public/                   # dice-1..6.png + back.jpg
-tests/
-├── unit/pig-game.test.js # 15 tests on the state machine
-└── unit/ui.test.js       # 5 tests on the DOM bindings (incl. winner-class regression)
-tests/e2e/play.spec.js    # 1 Playwright flow (roll/hold/winner)
-docs/architecture/        # PlantUML + SVGs
+│   ├── pig-game.js       # PURE PigGame state machine (2-4 players, 1-2 dice)
+│   ├── strategy.js       # PURE computer strategy (cautious/balanced/daring)
+│   └── auto-player.js    # timer driver that plays computer seats
+├── storage/
+│   ├── adapter.js        # localStorage/memory key-value adapters
+│   └── stats.js          # per-player stats + game history store
+└── styles/main.css       # design tokens, light + dark themes
+public/                   # dice-1..6.png
+tests/unit/               # vitest suites per module
+tests/e2e/play.spec.js    # Playwright flows (human, computer, dark mode, 4p)
+docs/GAME.md              # public surface + docs/game-states.svg
+docs/architecture.svg     # hand-authored module overview
+docs/architecture/        # detailed PlantUML + SVGs
+docs/adr/                 # architecture decision records
 .github/workflows/ci.yml
 ```
 
 ## Tests
 
-| Suite                          | Count   | What                                                                                  |
-|--------------------------------|---------|---------------------------------------------------------------------------------------|
-| `tests/unit/pig-game.test.js`  | 15      | Initial state, target clamping, roll (added / 1 / double-6), hold (commit + win), setTarget restrictions, reset, subscribe |
-| `tests/unit/ui.test.js`        | 5       | Render, roll button, hold button, winner-class regression, new-game with target input |
-| `tests/e2e/play.spec.js`       | 1       | Full roll → hold flow ending in winner class or non-trivial total                     |
-| **Total**                      | **21**  | 90% line / 85% branch gate on `src/game/**`                                           |
+| Suite                            | Count   | What                                                                                |
+|----------------------------------|---------|--------------------------------------------------------------------------------------|
+| `tests/unit/pig-game.test.js`    | 29      | State machine: rolls, busts, wipes (1 and 2 dice), 2-4 players, names, settings      |
+| `tests/unit/strategy.test.js`    | 10      | Pure decide(): thresholds, win-grab, pressure, six-streak caution                    |
+| `tests/unit/auto-player.test.js` | 6       | Computer seats play, humans untouched, dispose, live seat changes                    |
+| `tests/unit/storage.test.js`     | 12      | Adapters (round-trip, broken store, corrupt JSON), stats aggregates + history cap    |
+| `tests/unit/ui.test.js`          | 12      | Render, controls, settings, dark mode, stats panel, name escaping, winner regression |
+| `tests/e2e/play.spec.js`         | 4       | Human flow, computer-vs-computer game + persisted stats, dark mode, four players     |
+| **Total**                        | **73**  | 90% line / 85% branch gate on `src/game/**` + `src/storage/**`                       |
 
 ## License
 

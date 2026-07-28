@@ -1,5 +1,38 @@
 import { expect, test } from "@playwright/test";
 
+test("computer vs computer game finishes and records stats in localStorage", async ({ page }) => {
+  await page.goto("/?autodelay=25");
+  await page.locator("#target-input").fill("20");
+  await page.getByRole("button", { name: /new game/i }).click();
+  // hand both seats to the computer; the auto-player takes over
+  await page.locator("#seat-1").selectOption("balanced");
+  await page.locator("#seat-0").selectOption("daring");
+  await expect(page.locator(".player-panel.winner")).toBeVisible({ timeout: 30_000 });
+  // the finished game landed in the stats panel and in localStorage
+  await expect(page.locator("#history-list li").first()).toContainText("won");
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pig.stats.v1")));
+  expect(stored.history.length).toBeGreaterThanOrEqual(1);
+  expect(stored.history[0].target).toBe(20);
+});
+
+test("dark mode toggle persists across reload", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator("#btn-theme").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("settings can grow the table to four players with custom names", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#player-count").selectOption("4");
+  await page.locator("#pname-2").fill("Ada");
+  await page.getByRole("button", { name: /new game/i }).click();
+  await expect(page.locator('[data-testid^="player-panel-"]')).toHaveCount(4);
+  await expect(page.locator("#name-2")).toHaveText("Ada");
+});
+
 test("Roll + Hold flow updates scores; winner class on victory", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: /roll dice/i })).toBeVisible();
@@ -9,9 +42,11 @@ test("Roll + Hold flow updates scores; winner class on victory", async ({ page }
   await page.getByRole("button", { name: /new game/i }).click();
 
   // Roll until we have a non-zero round score, then hold. Bounded loop in case of
-  // bad luck with 1s.
+  // bad luck with 1s. Roll/hold buttons go disabled once someone wins, so every
+  // iteration checks for the winner state first.
+  const gameOver = () => page.locator(".player-panel.winner").count().then((n) => n > 0);
   let totalP0 = 0;
-  for (let tries = 0; tries < 30 && totalP0 < 20; tries++) {
+  for (let tries = 0; tries < 30 && totalP0 < 20 && !(await gameOver()); tries++) {
     let roundShown = 0;
     for (let inner = 0; inner < 6 && roundShown < 8; inner++) {
       await page.getByRole("button", { name: /^roll dice$/i }).click();
@@ -25,6 +60,7 @@ test("Roll + Hold flow updates scores; winner class on victory", async ({ page }
         break;
       }
     }
+    if (await gameOver()) break;
     const p0Active = await page.locator('[data-testid="player-panel-0"]').evaluate((el) => el.classList.contains("active"));
     if (p0Active) {
       await page.getByRole("button", { name: /^hold$/i }).click();
