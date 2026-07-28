@@ -37,6 +37,11 @@ stats and game history persist in localStorage. Dark mode included.
 
 ## Architecture
 
+![Architecture overview](docs/architecture.svg)
+
+The overview above is a hand-authored SVG — edit `docs/architecture.svg`
+directly. Decisions are recorded in [docs/adr/](docs/adr/).
+
 ![Component diagram](docs/architecture/component.svg)
 
 ![Sequence — roll](docs/architecture/sequence_roll.svg)
@@ -75,7 +80,9 @@ public/                   # dice-1..6.png
 tests/unit/               # vitest suites per module
 tests/e2e/play.spec.js    # Playwright flows (human, computer, dark mode, 4p)
 docs/GAME.md              # public surface + docs/game-states.svg
-docs/architecture/        # PlantUML + SVGs
+docs/architecture.svg     # hand-authored module overview
+docs/architecture/        # detailed PlantUML + SVGs
+docs/adr/                 # architecture decision records
 .github/workflows/ci.yml
 ```
 
